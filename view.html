@@ -1,0 +1,82 @@
+
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>檢視</title>
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>記帳（月視圖 / 檢視）</h1>
+        <div class="subtle" id="monthText">（讀取中）</div>
+      </div>
+      <div class="btns">
+        <a class="btn" href="./write.html">寫入</a>
+        <a class="btn ghost" href="./index.html">首頁</a>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card span2">
+        <h3>總存款 / 目標金額</h3>
+        <div class="big" id="topGoalText">TWD 42,300 / 50,000</div>
+        <div class="bar"><b id="topBar" style="width:84.6%"></b><span class="label" id="topPctLabel">84.6%</span></div>
+        <div class="sub">使用你過往月份的餘額累計 / 目標金額</div>
+      </article>
+
+      <article class="card">
+        <h3>當月餘額</h3>
+        <div class="big ok" id="monthlyBalance">TWD 0</div>
+      </article>
+
+      <article class="card">
+        <h3>總存款（不含本月）</h3>
+        <div class="big ok" id="totalSaved">TWD 0</div>
+        <div class="sub">只統計到上個月結束</div>
+      </article>
+
+      <article class="card">
+        <h3>當月支出</h3>
+        <div class="big" id="amountSpent">TWD 0</div>
+      </article>
+
+      <article class="card">
+        <h3>平均日支出</h3>
+        <div class="big"><span id="avgDaily">TWD 0 / 天</span></div>
+        <div class="sub" id="avgStatus">今日狀態：良好（合併顯示）</div>
+      </article>
+
+      <article class="card">
+        <h3>額外收入</h3>
+        <div class="big ok" id="extraIncome">TWD 0</div>
+      </article>
+
+      <article class="card">
+        <h3>上月差額（僅顯示）</h3>
+        <div class="big ok" id="lastMonthDelta">TWD +0</div>
+        <div class="sub">（此欄位僅顯示，不影響本月）</div>
+      </article>
+
+      <article class="card">
+        <h3>當月起始金額</h3>
+        <div class="big" id="startAmount">TWD 0</div>
+      </article>
+
+      <article class="card">
+        <h3>當月預計支出</h3>
+        <div class="big" id="plannedAmount">TWD 0</div>
+        <div class="bar"><b id="plannedBar" style="width:0%"></b></div>
+        <div class="sub">目前進度：<span id="plannedPct">0%</span></div>
+      </article>
+    </section>
+
+    <div class="section-title">（此頁為檢視。資料由寫入頁寫入 localStorage）</div>
+  </div>
+
+  <script type="module" src="./assets/view.js"></script>
+</body>
+</html>

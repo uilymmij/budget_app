@@ -1,0 +1,93 @@
+
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>寫入</title>
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 id="monthTitle">（讀取中）</h1>
+        <div class="controls">
+          <label>月份</label>
+          <select id="monthSel"></select>
+          <span class="small warn">只能本月或上月；不可提前下個月</span>
+        </div>
+      </div>
+      <div class="btns">
+        <a class="btn" href="./view.html">檢視</a>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <h3>當月支出</h3>
+        <div class="big" id="topSpent">TWD 0</div>
+      </article>
+      <article class="card">
+        <h3>當月餘額</h3>
+        <div class="big ok" id="topBalance">TWD 0</div>
+      </article>
+    </section>
+
+    <div class="card">
+      <h3>新增一筆</h3>
+      <div class="form">
+        <div>
+          <label>類型</label>
+          <select id="type">
+            <option value="expense">支出</option>
+            <option value="income">收入</option>
+          </select>
+        </div>
+        <div>
+          <label>類別</label>
+          <select id="category"></select>
+        </div>
+        <div>
+          <label>金額</label>
+          <input id="amount" type="number" inputmode="decimal" placeholder="例如 520">
+        </div>
+        <div class="full">
+          <label>備註（非必要）</label>
+          <input id="note" type="text" placeholder="想記的內容...">
+        </div>
+      </div>
+      <div class="footer-actions">
+        <button class="btn primary" id="addBtn">＋ 新增</button>
+        <a class="btn ghost" id="viewBtn">檢視</a>
+        <a class="btn ghost" id="oweBtn">欠（預留）</a>
+      </div>
+      <div class="small" id="lastHint"></div>
+    </div>
+
+    <dialog id="initModal">
+      <form method="dialog">
+        <h3>首次設定（<span id="initYm"></span>）</h3>
+        <p class="small">每月第一次使用時，請設定起始金額與預計花費。預計花費之後不可修改，用來督促自己。</p>
+        <div class="form">
+          <div>
+            <label>起始金額</label>
+            <input id="initStart" type="number" inputmode="decimal" placeholder="例如 20000">
+          </div>
+          <div>
+            <label>預計花費（不可修改）</label>
+            <input id="initPlanned" type="number" inputmode="decimal" placeholder="例如 15000">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn" id="initCancel">取消</button>
+          <button class="btn primary" id="initSave">儲存</button>
+        </div>
+      </form>
+    </dialog>
+
+  </div>
+
+  <script type="module" src="./assets/write.js"></script>
+</body>
+</html>
