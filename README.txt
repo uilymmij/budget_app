@@ -1,20 +1,20 @@
+# 簡易記帳（JS 版 v1.2）
+以「月」為單位的簡易記帳系統，支援離線，適合 GitHub + Vercel。
 
-# 簡易記帳（JS 版、可上 GitHub Pages / Vercel）
+## 功能
+- 月份自 2025/08 起一路保存；自動延伸到當前月份
+- 檢視頁可切換月份；顯示支出、平均支出、收入、起始、預計、上月差額
+- 寫入頁可新增支出／收入；底部顯示當月清單（最新在上）、可單筆刪除
+- 修改目標金額（檢視頁右上 ✏️）
+- 一鍵清除所有資料（寫入頁底 ⚙️）
+- iPhone 14 Pro 視覺對齊
 
-- `write.html`：寫入頁（本月/上月可記，首次需輸入「起始金額、預計花費（鎖定）」）
-- `view.html`：檢視頁（月視圖，會從 localStorage 讀取）
-- `assets/`：共用樣式與 JS 模組（ES Modules）
+## 使用
+1. 整包上傳 GitHub
+2. 於 Vercel 部署
+3. 首次進入某月需輸入「起始金額」與「預計花費」
+4. 未來月份不可提前記錄；過去月份可回顧與補記（2025/08 起）
+5. 清空資料：⚙️ 清除所有資料
+6. 修改目標：檢視頁「✏️ 修改目標」
 
-## 本地開啟
-直接用瀏覽器打開 `write.html` / `view.html` 即可（需允許 ES Modules 的 file://，若有跨來源限制，建議用 VS Code Live Server 或任何靜態伺服器）。
-
-## 發佈
-- GitHub Pages：push 後設定 Pages 指向根目錄
-- Vercel：New Project → Import → Framework: Other → Deploy
-
-## 資料儲存
-使用 `localStorage`：
-- `budget.months`：各月的 { start, planned, plannedLocked }
-- `budget.txns`：交易清單（含收入/支出）
-
-> 目前「餘額」定義為：起始金額 − 當月支出（不含收入）。如要改為包含收入，之後可調整 `getMonthNumbers`。
+Created by 劉鈞坪 (Jimmy), 2025

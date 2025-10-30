@@ -1,97 +1,66 @@
 
-import { ymNow, ymPrev, getDaysInMonth, ensureMonthInit, initMonth, addTxn, getMonthNumbers, fmtMoney } from './app.js';
-
+import { ymNow, monthListFromStartToNow, getMonthNumbers, ensureMonthInit, initMonth, addTxn, delTxn, fmtMoney } from './app.js';
 const $ = (id)=>document.getElementById(id);
 
-function monthOptions(){
-  const now = new Date();
-  const y = now.getFullYear(), m = now.getMonth()+1;
-  const prev = new Date(y, m-2, 1);
-  const ymN = y+'-'+String(m).padStart(2,'0');
-  const ymP = prev.getFullYear()+'-'+String(prev.getMonth()+1).padStart(2,'0');
-  return [ymN, ymP]; // current first, then previous
-}
+function fillMonthHeader(ym){ const d=new Date(ym+'-01'); $('monthTitle').textContent = `${d.getFullYear()} 年 ${d.getMonth()+1} 月・寫入`; }
+function refreshTop(ym){ const { expense, balance } = getMonthNumbers(ym); $('topSpent').textContent=fmtMoney(expense); $('topBalance').textContent=fmtMoney(balance); }
+function updateCategories(){ const type=$('type').value, cat=$('category'); cat.innerHTML=''; (type==='expense'?['保齡球','餐飲','機車','其他']:['金主媽媽','打工']).forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=v; cat.appendChild(o); }); }
 
-function fillMonthHeader(ym){
-  const d = new Date(ym+'-01');
-  $('monthTitle').textContent = `${d.getFullYear()} 年 ${d.getMonth()+1} 月・寫入`;
-}
-
-function refreshTop(ym){
-  const { expense, balance } = getMonthNumbers(ym);
-  $('topSpent').textContent = fmtMoney(expense);
-  $('topBalance').textContent = fmtMoney(balance);
-}
-
-function updateCategories(){
-  const type = $('type').value;
-  const cat = $('category');
-  cat.innerHTML = '';
-  const opts = type==='expense' ? ['保齡球','餐飲','機車','其他'] : ['金主媽媽','打工'];
-  opts.forEach(v=>{
-    const o = document.createElement('option'); o.value=v; o.textContent=v; cat.appendChild(o);
+function renderTxnList(ym){
+  const cont = $('txnList');
+  const list = JSON.parse(localStorage.getItem('budget.txns')||'[]')
+    .filter(t=>t.ym===ym).sort((a,b)=>b.ts-a.ts);
+  cont.innerHTML = '';
+  if(!list.length){ cont.innerHTML = '<div class="small">尚無紀錄</div>'; return; }
+  list.forEach(t=>{
+    const row = document.createElement('div'); row.className='row';
+    const left = document.createElement('div');
+    left.innerHTML = `<span class="badge ${t.type}">${t.type==='expense'?'支出':'收入'}</span> ${t.category} <span class="note">${t.note?('｜'+t.note):''}</span>`;
+    const right = document.createElement('div'); right.className='txn-actions';
+    const amt = document.createElement('div'); amt.className='amt'; amt.textContent = (t.type==='expense' ? '- ' : '+ ') + Number(t.amount).toLocaleString('en-US');
+    const del = document.createElement('button'); del.className='btn warn'; del.textContent='🗑 刪除'; del.onclick=()=>{ if(confirm('刪除這筆紀錄？')){ delTxn(t.id); refreshTop(ym); renderTxnList(ym); } };
+    right.appendChild(amt); right.appendChild(del);
+    row.appendChild(left); row.appendChild(right);
+    cont.appendChild(row);
   });
 }
 
-document.addEventListener('DOMContentLoaded',()=>{
-  // Month selection (current & previous only)
-  const [cur, prev] = monthOptions();
-  const sel = $('monthSel');
-  [{val:cur,label:'本月'}, {val:prev,label:'上月'}].forEach(({val,label})=>{
-    const o=document.createElement('option'); o.value=val; o.textContent=`${label}（${val}）`; sel.appendChild(o);
+function buildMonthSelect(defaultYm){
+  const sel = $('monthSel'); sel.innerHTML='';
+  const list = monthListFromStartToNow(); list.reverse().forEach(ym=>{
+    const o=document.createElement('option'); o.value=ym; o.textContent=ym; sel.appendChild(o);
   });
-  sel.value = cur;
-
-  function ensureOrPrompt(ym){
-    if(!ensureMonthInit(ym)){
-      // open modal to set start & planned (planned locked after set)
-      const dlg = $('initModal');
-      $('initYm').textContent = ym;
-      $('initStart').value = '';
-      $('initPlanned').value = '';
-      dlg.showModal();
-      $('initSave').onclick = ()=>{
-        const s = Number($('initStart').value||0);
-        const p = Number($('initPlanned').value||0);
-        initMonth(ym, s, p); // lock planned
-        dlg.close(); 
-        fillMonthHeader(ym);
-        refreshTop(ym);
-      };
-      $('initCancel').onclick = ()=>{ dlg.close(); };
-    } else {
-      fillMonthHeader(ym);
-      refreshTop(ym);
-    }
-  }
-
-  ensureOrPrompt(sel.value);
-
-  sel.addEventListener('change', (e)=>{
-    const ym = e.target.value;
-    // Block future month
-    if(ym > cur){ sel.value = cur; return; }
+  sel.value = defaultYm;
+  sel.onchange = (e)=>{
+    const ym=e.target.value;
+    if(ym > ymNow){ alert('不能提前到未來月份'); sel.value = ymNow; return; }
     ensureOrPrompt(ym);
-  });
+  };
+}
 
-  // Form
+function ensureOrPrompt(ym){
+  if(!ensureMonthInit(ym)){
+    const dlg=$('initModal'); $('initYm').textContent=ym; $('initStart').value=''; $('initPlanned').value=''; dlg.showModal();
+    $('initSave').onclick=()=>{ const s=Number($('initStart').value||0), p=Number($('initPlanned').value||0); if (p<0||s<0){alert('請輸入正確的金額');return;} initMonth(ym,s,p); dlg.close(); fillMonthHeader(ym); refreshTop(ym); renderTxnList(ym); };
+    $('initCancel').onclick=()=>{ dlg.close(); };
+  } else { fillMonthHeader(ym); refreshTop(ym); renderTxnList(ym); }
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  buildMonthSelect(ymNow);
+  ensureOrPrompt($('monthSel').value);
+
   updateCategories();
   $('type').addEventListener('change', updateCategories);
   $('addBtn').addEventListener('click', ()=>{
-    const ym = sel.value;
-    const type = $('type').value;
-    const category = $('category').value;
-    const amount = Number(($('amount').value||'').trim());
-    const note = $('note').value;
-    if(!amount || amount<=0){ alert('請輸入金額'); return; }
-    addTxn({ym, type, category, amount, note});
+    const ym=$('monthSel').value, type=$('type').value, category=$('category').value;
+    const amount=Number(($('amount').value||'').trim()); const note=$('note').value;
+    if(!amount||amount<=0){ alert('請輸入金額'); return; }
+    addTxn({ym,type,category,amount,note});
     $('amount').value=''; $('note').value='';
-    refreshTop(ym);
-    $('lastHint').textContent='已新增一筆記錄';
+    refreshTop(ym); renderTxnList(ym); $('lastHint').textContent='已新增一筆記錄';
   });
-
-  // Footer nav
   $('viewBtn').addEventListener('click', ()=>{ window.location.href='./view.html'; });
   $('oweBtn').addEventListener('click', ()=>{ alert('「欠」功能預留，之後再實作'); });
-
+  $('resetBtn').addEventListener('click', ()=>{ if(confirm('確定要清除所有紀錄？這會重設所有月份與金額。')){ localStorage.clear(); location.reload(); } });
 });
